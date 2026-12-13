@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>النظام الأمني المطور - مسح QR</title>
+    <title>نظام التحقق من هوية الطلبة</title>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0a1929; color: white; padding: 15px; margin: 0; }
-        h1 { text-align: center; color: #e0e0e0; font-size: 24px; margin-bottom: 15px; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f2f5f9; color: #172b45; padding: 15px; margin: 0; }
+        h1 { text-align: center; color: #173b63; font-size: 23px; margin-bottom: 15px; }
         .layout { display: flex; gap: 20px; max-width: 1200px; margin: auto; flex-wrap: wrap; }
-        .scan-panel, .list-panel, .log-panel { background: #1e2a3a; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .scan-panel, .list-panel, .log-panel { background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,75,0.08); border: 1px solid #e1e8f0; }
         .scan-panel { flex: 1.1; min-width: 310px; }
         .list-panel { flex: 1.2; min-width: 310px; }
         .log-panel { flex-basis: 100%; }
@@ -18,24 +18,24 @@
         /* منطقة الكاميرا والتحكم */
         .camera-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; justify-content: center; }
         select, button { font-family: inherit; font-size: 14px; border-radius: 8px; border: none; padding: 10px 14px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        select { background: #0f1c2e; color: white; border: 1px solid #3b5270; flex: 1; min-width: 180px; }
-        .btn-start { background: #2e7d32; color: white; }
-        .btn-start:hover { background: #1b5e20; }
+        select { background: #fff; color: #172b45; border: 1px solid #cbd5e1; flex: 1; min-width: 180px; }
+        .btn-start { background: #1d5b8f; color: white; }
+        .btn-start:hover { background: #174a75; }
         .btn-stop { background: #c62828; color: white; }
         .btn-stop:hover { background: #8e0000; }
         .btn-torch { background: #f59e0b; color: #000; }
         .btn-torch.active { background: #fef08a; box-shadow: 0 0 12px #f59e0b; }
-        .btn-file { background: #0284c7; color: white; width: 100%; margin-top: 10px; }
+        .btn-file { background: #315f88; color: white; width: 100%; margin-top: 10px; }
         .btn-file:hover { background: #0369a1; }
 
-        #reader { width: 100%; border-radius: 10px; overflow: hidden; background: #000; min-height: 250px; position: relative; }
+        #reader { width: 100%; border-radius: 10px; overflow: hidden; background: #101820; min-height: 250px; position: relative; }
         .permission-guide { background: rgba(244, 67, 54, 0.15); border: 1px solid #f44336; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; line-height: 1.6; display: none; }
         .permission-guide strong { color: #ff8a80; display: block; margin-bottom: 4px; }
 
         /* الإدخال اليدوي */
         .manual-entry { display: flex; gap: 8px; margin-top: 12px; }
-        .manual-entry input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #3b5270; background: #0f1c2e; color: white; font-size: 15px; }
-        .btn-manual { background: #4f46e5; color: white; }
+        .manual-entry input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #172b45; font-size: 15px; }
+        .btn-manual { background: #315f88; color: white; }
 
         /* بطاقة نتيجة المسح الفورية */
         .result-card { display: none; margin-top: 15px; padding: 15px; border-radius: 10px; text-align: center; animation: popIn 0.3s ease; }
@@ -43,17 +43,17 @@
         .result-card.invalid { background: rgba(198, 40, 40, 0.25); border: 2px solid #f44336; display: block; }
         .result-card img { width: 85px; height: 85px; border-radius: 50%; object-fit: cover; border: 3px solid #4caf50; margin-bottom: 8px; }
         .result-card h3 { margin: 5px 0; font-size: 20px; }
-        .result-card p { margin: 0; color: #cbd5e1; font-size: 15px; }
+        .result-card p { margin: 0; color: #475569; font-size: 15px; }
         @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
         /* قائمة الطلاب */
-        .search-box { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3b5270; background: #0f1c2e; color: white; margin-bottom: 10px; }
+        .search-box { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #0f1c2e; color: white; margin-bottom: 10px; }
         .student-list-container { max-height: 420px; overflow-y: auto; }
         .student-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid #2e3d52; transition: all 0.3s; border-radius: 8px; }
         .student-item img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid #475569; }
         .student-item .info { flex: 1; }
         .student-item .info strong { display: block; color: #e8f0ff; }
-        .student-item .info span { color: #8aa0b8; font-size: 13px; }
+        .student-item .info span { color: #64748b; font-size: 13px; }
         .student-item.highlight {
             animation: glow 1.2s ease-in-out infinite;
             background: rgba(0, 255, 100, 0.15);
@@ -71,41 +71,37 @@
         .log-list li { padding: 8px 12px; border-bottom: 1px solid #2e3d52; font-size: 14px; display: flex; justify-content: space-between; }
         .log-list li.ok { color: #7fe08a; }
         .log-list li.fail { color: #ff7b7b; }
-        .empty { color: #8aa0b8; text-align: center; padding: 15px; }
-        .badge { background: #0284c7; color: white; padding: 2px 10px; border-radius: 20px; font-size: 13px; margin-right: 6px; }
+        .empty { color: #64748b; text-align: center; padding: 15px; }
+        .badge { background: #315f88; color: white; padding: 2px 10px; border-radius: 20px; font-size: 13px; margin-right: 6px; }
     </style>
 </head>
 <body>
-    <h1>🛡️ النظام الأمني المطور - مسح هوية الطالب</h1>
+    <h1>نظام التحقق من هوية الطلبة</h1>
     <div class="layout">
         <!-- لوحة المسح والكاميرا -->
         <div class="scan-panel">
             <div class="camera-controls">
                 <select id="cameraSelect" title="اختر الكاميرا">
-                    <option value="">جاري البحث عن الكاميرات...</option>
+                    <option value="">الكاميرا الافتراضية</option>
                 </select>
-                <button class="btn-start" id="startBtn" onclick="startCamera()">▶️ تشغيل</button>
-                <button class="btn-stop" id="stopBtn" onclick="stopCamera()" style="display:none;">⏹️ إيقاف</button>
-                <button class="btn-torch" id="torchBtn" onclick="toggleTorch()" style="display:none;">🔦 فلاش</button>
+                <button class="btn-start" id="startBtn" onclick="startCamera()">تشغيل الكاميرا</button>
+                <button class="btn-stop" id="stopBtn" onclick="stopCamera()" style="display:none;">إيقاف الكاميرا</button>
+                <button class="btn-torch" id="torchBtn" onclick="toggleTorch()" style="display:none;">الفلاش</button>
             </div>
 
             <div id="reader"></div>
 
-            <!-- دليل حل مشكلة الأذونات يظهر تلقائياً عند الحاجة -->
-            <div class="permission-guide" id="permissionGuide">
-                <strong>⚠️ تعذر الوصول إلى الكاميرا! الأسباب والحلول:</strong>
-                1. <b>البروتوكول:</b> المتصفح يمنع الكاميرا إذا فتحت الملف مباشرة (<code>file://</code>). يجب رفعه على استضافة آمنة (<code>HTTPS</code>) أو تشغيله عبر خادم محلي (<code>localhost</code>).<br>
-                2. <b>الأذونات:</b> اضغط على أيقونة القفل 🔒 بجانب رابط الموقع في الأعلى واختر <b>"السماح" (Allow)</b> للكاميرا ثم أعد تحميل الصفحة.<br>
-                3. <b>البديل الفوري:</b> يمكنك استخدام زر <b>"مسح صورة QR من الجهاز"</b> أو <b>"الإدخال اليدوي"</b> بالأسفل.
+            <div class="permission-guide" id="permissionGuide" role="status" aria-live="polite">
+                تعذر تشغيل الكاميرا. اسمح بالوصول إليها من إعدادات المتصفح، وتأكد من فتح النظام عبر HTTPS.
             </div>
 
             <!-- بديل مسح صورة من الاستوديو -->
             <input type="file" id="qrFileInput" accept="image/*" style="display:none;" onchange="scanImageFile(event)">
-            <button class="btn-file" onclick="document.getElementById('qrFileInput').click()">🖼️ مسح صورة QR من الجهاز (بديل الكاميرا)</button>
+            <button class="btn-file" onclick="document.getElementById('qrFileInput').click()">مسح رمز QR من صورة</button>
 
             <!-- بديل الإدخال اليدوي للرقم -->
             <div class="manual-entry">
-                <input type="text" id="manualIdInput" placeholder="أو أدخل الرقم الدراسي يدوياً..." onkeypress="if(event.key==='Enter') verifyManual()">
+                <input type="text" id="manualIdInput" placeholder="أدخل الرقم الدراسي" onkeypress="if(event.key==='Enter') verifyManual()">
                 <button class="btn-manual" onclick="verifyManual()">تحقق</button>
             </div>
 
@@ -115,16 +111,16 @@
 
         <!-- لوحة الطلاب المسجلين -->
         <div class="list-panel">
-            <h3 style="margin-top:0;"><span class="badge" id="countBadge">0</span> قائمة الطلاب المسجلين</h3>
-            <input type="text" class="search-box" id="searchBox" placeholder="🔍 بحث سريع بالاسم أو الرقم..." oninput="renderStudentList()">
-            <div class="student-list-container" id="studentList"><p class="empty">جاري تحميل البيانات...</p></div>
+            <h3 style="margin-top:0;">الطلاب المسجلون <span class="badge" id="countBadge">0</span></h3>
+            <input type="text" class="search-box" id="searchBox" placeholder="بحث بالاسم أو الرقم الدراسي" oninput="renderStudentList()">
+            <div class="student-list-container" id="studentList"><p class="empty">جارٍ تحميل البيانات...</p></div>
         </div>
 
         <!-- سجل العمليات -->
         <div class="log-panel">
             <div class="log-header">
-                <h3 style="margin:0;">📜 سجل عمليات المسح (آخر 20 عملية)</h3>
-                <button style="background:#334155; color:white; padding:6px 12px; font-size:12px;" onclick="exportLogs()">📥 تصدير السجل (CSV)</button>
+                <h3 style="margin:0;">سجل التحقق (آخر 20 عملية)</h3>
+                <button style="background:#334155; color:white; padding:6px 12px; font-size:12px;" onclick="exportLogs()">تصدير السجل</button>
             </div>
             <ul class="log-list" id="logList"><li class="empty">لا توجد عمليات مسح بعد</li></ul>
         </div>
@@ -257,7 +253,7 @@
                 card.className = 'result-card valid';
                 card.innerHTML = `
                     <img src="${student.photoBase64 || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'">
-                    <h3 style="color:#4caf50;">✅ هوية معتمدة</h3>
+                    <h3 style="color:#4caf50;">هوية معتمدة</h3>
                     <p><strong>${escapeHtml(student.name)}</strong></p>
                     <p>الرقم الدراسي: ${escapeHtml(studentId)}</p>
                 `;
@@ -267,7 +263,7 @@
                 feedbackFail();
                 card.className = 'result-card invalid';
                 card.innerHTML = `
-                    <h3 style="color:#f44336;">❌ غير مسجل في النظام</h3>
+                    <h3 style="color:#f44336;">غير مسجل في النظام</h3>
                     <p>الرقم الممسوح: <strong>${escapeHtml(studentId)}</strong></p>
                 `;
                 document.querySelectorAll('.student-item.highlight').forEach(el => el.classList.remove('highlight'));
@@ -275,7 +271,7 @@
             }
         } catch (err) {
             card.className = 'result-card invalid';
-            card.innerHTML = `<h3 style="color:#f44336;">⚠️ خطأ في الشبكة</h3><p>${escapeHtml(err.message)}</p>`;
+            card.innerHTML = `<h3 style="color:#f44336;">تعذر الاتصال</h3><p>${escapeHtml(err.message)}</p>`;
             addLog(`⚠️ خطأ اتصال: ${err.message}`, false);
         } finally {
             setTimeout(() => { processing = false; }, 700);
@@ -325,101 +321,106 @@
         link.click();
     };
 
-    // ====== إدارة الكاميرا والأذونات المتقدمة ======
+    // ====== تشغيل الكاميرا وإدارة الأذونات ======
     const html5QrCode = new Html5Qrcode("reader");
     let isScanning = false;
     let torchOn = false;
 
-    async function initCameras() {
+    async function refreshCameraList() {
         const select = document.getElementById('cameraSelect');
-        const guide = document.getElementById('permissionGuide');
-
-        // التحقق من بيئة التشغيل الآمنة (HTTPS أو localhost)
-        if (!window.isSecureContext) {
-            guide.style.display = 'block';
-            select.innerHTML = '<option value="">⚠️ يتطلب رابط HTTPS لتشغيل الكاميرا</option>';
-            return;
-        }
-
         try {
             const devices = await Html5Qrcode.getCameras();
-            if (devices && devices.length > 0) {
-                select.innerHTML = '';
-                let backCamId = devices[0].id;
-                devices.forEach((cam, idx) => {
-                    const opt = document.createElement('option');
-                    opt.value = cam.id;
-                    opt.text = cam.label || `كاميرا ${idx + 1}`;
-                    select.appendChild(opt);
-                    if (/back|rear|environment|خلفية/i.test(cam.label)) {
-                        backCamId = cam.id;
-                    }
-                });
-                select.value = backCamId;
-                guide.style.display = 'none';
-                // محاولة التشغيل التلقائي للكاميرا الخلفية
-                startCamera();
-            } else {
-                select.innerHTML = '<option value="">لم يتم العثور على كاميرا</option>';
-                guide.style.display = 'block';
+            if (!devices || !devices.length) return;
+            const selected = select.value;
+            select.innerHTML = '';
+            devices.forEach((cam, index) => {
+                const option = document.createElement('option');
+                option.value = cam.id;
+                option.textContent = cam.label || `كاميرا ${index + 1}`;
+                select.appendChild(option);
+            });
+            if (devices.some(cam => cam.id === selected)) select.value = selected;
+            else {
+                const rear = devices.find(cam => /back|rear|environment|خلفية/i.test(cam.label || ''));
+                select.value = (rear || devices[0]).id;
             }
-        } catch (err) {
-            console.warn("Camera permission error:", err);
-            select.innerHTML = '<option value="">❌ تم رفض إذن الكاميرا</option>';
-            guide.style.display = 'block';
+        } catch (error) {
+            console.warn('تعذر جلب قائمة الكاميرات:', error);
         }
     }
 
     window.startCamera = async function() {
-        if (isScanning) await stopCamera();
-        const camId = document.getElementById('cameraSelect').value;
         const guide = document.getElementById('permissionGuide');
+        const select = document.getElementById('cameraSelect');
+        if (!window.isSecureContext) {
+            guide.textContent = 'يجب فتح النظام عبر HTTPS لتشغيل الكاميرا.';
+            guide.style.display = 'block';
+            return;
+        }
 
-        const cameraConfig = camId ? { deviceId: { exact: camId } } : { facingMode: "environment" };
+        if (isScanning) await window.stopCamera();
+
         const scanConfig = {
-            fps: 15,
-            qrbox: (viewfinderWidth, viewfinderHeight) => {
-                const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                const size = Math.floor(minEdge * 0.7);
+            fps: 12,
+            qrbox: (width, height) => {
+                const size = Math.floor(Math.min(width, height) * 0.72);
                 return { width: size, height: size };
             },
-            aspectRatio: 1.0
+            aspectRatio: 1
         };
 
         try {
+            // طلب الإذن يبدأ بعد ضغط المستخدم، ثم تُحدّث قائمة الكاميرات.
+            const cameraConfig = select.value
+                ? { deviceId: { exact: select.value } }
+                : { facingMode: 'environment' };
+
             await html5QrCode.start(
                 cameraConfig,
                 scanConfig,
-                (decodedText) => verifyStudentId(decodedText),
+                decodedText => verifyStudentId(decodedText),
                 () => {}
             );
+
             isScanning = true;
             guide.style.display = 'none';
             document.getElementById('startBtn').style.display = 'none';
             document.getElementById('stopBtn').style.display = 'inline-block';
+            await refreshCameraList();
 
-            // فحص دعم الفلاش (Torch)
             setTimeout(() => {
                 try {
-                    const capabilities = html5QrCode.getRunningTrackCameraCapabilities();
-                    if (capabilities && capabilities.torchFeature && capabilities.torchFeature().isSupported()) {
+                    const caps = html5QrCode.getRunningTrackCameraCapabilities();
+                    if (caps?.torchFeature?.().isSupported()) {
                         document.getElementById('torchBtn').style.display = 'inline-block';
                     }
-                } catch (e) {}
-            }, 600);
-
-        } catch (err) {
+                } catch (_) {}
+            }, 500);
+        } catch (error) {
+            console.error('Camera start failed:', error);
             isScanning = false;
+            let message = 'تعذر تشغيل الكاميرا. تحقق من إذن الكاميرا ثم أعد المحاولة.';
+            if (error?.name === 'NotAllowedError' || /permission|denied/i.test(String(error))) {
+                message = 'تم رفض إذن الكاميرا. اسمح للمتصفح باستخدام الكاميرا ثم أعد المحاولة.';
+            } else if (error?.name === 'NotFoundError' || /no camera/i.test(String(error))) {
+                message = 'لم يتم العثور على كاميرا متصلة بالجهاز.';
+            } else if (error?.name === 'NotReadableError' || /in use|busy/i.test(String(error))) {
+                message = 'الكاميرا قيد الاستخدام من تطبيق آخر. أغلقه ثم أعد المحاولة.';
+            }
+            guide.textContent = message;
             guide.style.display = 'block';
-            alert("تعذر تشغيل الكاميرا. تأكد من منح الإذن في المتصفح أو استخدم مسح الصورة من الجهاز.");
         }
     };
 
+    document.getElementById('cameraSelect').addEventListener('change', () => {
+        if (isScanning) window.startCamera();
+    });
+
     window.stopCamera = async function() {
-        if (!isScanning) return;
-        try {
-            await html5QrCode.stop();
-        } catch (e) {}
+        if (isScanning) {
+            try { await html5QrCode.stop(); } catch (error) { console.warn(error); }
+            try { await html5QrCode.clear(); } catch (_) {}
+        }
         isScanning = false;
         torchOn = false;
         document.getElementById('torchBtn').classList.remove('active');
@@ -432,12 +433,11 @@
         if (!isScanning) return;
         try {
             torchOn = !torchOn;
-            await html5QrCode.applyVideoConstraints({
-                advanced: [{ torch: torchOn }]
-            });
+            await html5QrCode.applyVideoConstraints({ advanced: [{ torch: torchOn }] });
             document.getElementById('torchBtn').classList.toggle('active', torchOn);
-        } catch (e) {
-            alert("الفلاش غير مدعوم في هذه الكاميرا.");
+        } catch (error) {
+            torchOn = false;
+            alert('الفلاش غير مدعوم في هذه الكاميرا.');
         }
     };
 
@@ -467,8 +467,7 @@
         }[m]));
     }
 
-    // بدء تهيئة الكاميرات عند تحميل الصفحة
-    initCameras();
+    // لا تُطلب أذونات الكاميرا عند فتح الصفحة؛ يبدأ الطلب بعد ضغط زر التشغيل.
 </script>
 </body>
 </html>
